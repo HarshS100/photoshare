@@ -1,0 +1,195 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type UserSummary = 
+ record {
+   followerCount: nat;
+   followingCount: nat;
+   id: UserId;
+   postCount: nat;
+   profilePicture: opt ExternalBlob;
+   username: text;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfileInput = 
+ record {
+   bio: text;
+   profilePicture: opt ExternalBlob;
+   username: text;
+ };
+type UserProfile = 
+ record {
+   bio: text;
+   createdAt: Timestamp;
+   id: UserId;
+   profilePicture: opt ExternalBlob;
+   username: text;
+ };
+type UserId = principal;
+type Timestamp = int;
+type StoryViewer = 
+ record {
+   viewedAt: Timestamp;
+   viewerId: UserId;
+ };
+type StoryInput = 
+ record {
+   mediaType: variant {
+                image;
+                video;
+              };
+   mediaUrl: ExternalBlob;
+   textOverlay: opt text;
+ };
+type StoryId = nat;
+type Story = 
+ record {
+   authorId: UserId;
+   createdAt: Timestamp;
+   expiresAt: Timestamp;
+   id: StoryId;
+   mediaType: variant {
+                image;
+                video;
+              };
+   mediaUrl: ExternalBlob;
+   textOverlay: opt text;
+ };
+type PostInput = 
+ record {
+   caption: text;
+   mediaBlob: ExternalBlob;
+   mediaType: MediaType;
+ };
+type PostId = nat;
+type Post = 
+ record {
+   authorId: UserId;
+   caption: text;
+   commentCount: nat;
+   createdAt: Timestamp;
+   id: PostId;
+   likeCount: nat;
+   mediaBlob: ExternalBlob;
+   mediaType: MediaType;
+ };
+type NotificationType = 
+ variant {
+   follow;
+   like;
+   storyView;
+ };
+type NotificationId = nat;
+type Notification = 
+ record {
+   actorId: UserId;
+   actorUsername: text;
+   createdAt: Timestamp;
+   id: NotificationId;
+   notificationType: NotificationType;
+   postId: opt PostId;
+   read: bool;
+   recipientId: UserId;
+   storyId: opt StoryId;
+ };
+type MessageId = nat;
+type Message = 
+ record {
+   conversationId: ConversationId;
+   createdAt: Timestamp;
+   id: MessageId;
+   senderId: UserId;
+   "text": text;
+ };
+type MediaType = 
+ variant {
+   image;
+   video;
+ };
+type ExternalBlob = blob;
+type ConversationId = nat;
+type Conversation = 
+ record {
+   createdAt: Timestamp;
+   id: ConversationId;
+   lastMessageAt: opt Timestamp;
+   lastMessageText: opt text;
+   participantA: UserId;
+   participantB: UserId;
+ };
+type CommentId = nat;
+type Comment = 
+ record {
+   authorId: UserId;
+   createdAt: Timestamp;
+   id: CommentId;
+   postId: PostId;
+   "text": text;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  addComment: (postId: PostId, "text": text) -> (Comment);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  createPost: (input: PostInput) -> (Post);
+  createStory: (input: StoryInput) -> (Story);
+  deleteComment: (postId: PostId, commentId: CommentId) -> ();
+  deletePost: (postId: PostId) -> ();
+  deleteStory: (storyId: StoryId) -> ();
+  followUser: (targetUserId: UserId) -> ();
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getComments: (postId: PostId, limit: nat, beforeTimestamp:
+   opt Timestamp) -> (vec Comment) query;
+  getFeed: (limit: nat, beforeTimestamp: opt Timestamp) -> (vec Post) query;
+  getFollowedStories: () -> (vec Story) query;
+  getFollowers: (userId: UserId) -> (vec UserId) query;
+  getFollowing: (userId: UserId) -> (vec UserId) query;
+  getMessages: (conversationId: ConversationId, limit: nat, beforeTimestamp:
+   opt Timestamp) -> (vec Message) query;
+  getMyStories: () -> (vec Story) query;
+  getNotifications: (limit: nat) -> (vec Notification) query;
+  getPost: (postId: PostId) -> (opt Post) query;
+  getStoryViewers: (storyId: StoryId) -> (vec StoryViewer) query;
+  getTrendingPosts: () -> (vec Post) query;
+  getUnreadNotificationCount: () -> (nat) query;
+  getUserPosts: (userId: UserId, limit: nat, beforeTimestamp:
+   opt Timestamp) -> (vec Post) query;
+  getUserProfile: (userId: UserId) -> (opt UserProfile) query;
+  getUserSummary: (userId: UserId) -> (opt UserSummary) query;
+  isCallerAdmin: () -> (bool) query;
+  isFollowing: (targetUserId: UserId) -> (bool) query;
+  isPostLikedByMe: (postId: PostId) -> (bool) query;
+  likePost: (postId: PostId) -> ();
+  listConversations: () -> (vec Conversation) query;
+  markNotificationsRead: (notificationIds: vec NotificationId) -> ();
+  saveCallerUserProfile: (input: UserProfileInput) -> ();
+  searchUsers: (searchTerm: text) -> (vec UserSummary) query;
+  sendMessage: (otherUserId: UserId, "text": text) -> (Message);
+  unfollowUser: (targetUserId: UserId) -> ();
+  unlikePost: (postId: PostId) -> ();
+  viewStory: (storyId: StoryId) -> ();
+}

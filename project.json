@@ -1,0 +1,24 @@
+{
+  "overview": "PhotoShare is a full-featured Instagram-style social app with photo/video sharing, Stories, notifications, trending explore feed, and a classic Vine meme carousel.",
+  "features": [
+    "Photo and video posts with likes and comments",
+    "Stories/Reels that expire after 24 hours",
+    "Notifications for likes and new followers",
+    "Trending explore feed ranked by engagement",
+    "Classic short-form comedy video carousel on explore page",
+    "Follow/unfollow users",
+    "Direct messaging between users",
+    "User profiles with post grids"
+  ],
+  "category": "social",
+  "tags": [
+    "instagram-clone",
+    "social",
+    "photo-sharing",
+    "stories",
+    "notifications",
+    "explore",
+    "vine-memes"
+  ],
+  "last_updated": "2026-04-15T09:50:08.068Z"
+}
